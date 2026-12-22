@@ -1,0 +1,13 @@
+node_modules/
+qa/
+dist/build-info.json
+assets/fonts/georgia*.ttf
+assets/fonts/unbounded-*
+assets/fonts/jetbrains-mono-*-700-normal.woff2
+screenshots/*
+!screenshots/01-overview-sunset.png
+!screenshots/02-cabin-panel.png
+!screenshots/09-cat-before.png
+!screenshots/18-night-overview.png
+!screenshots/23-mobile-overview.png
+!screenshots/28-rain.png
