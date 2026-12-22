@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Лесной кордон — Тихая заводь · интерактивная миниатюра</title>
+  <meta name="description" content="Лесной кордон: интерактивная Three.js-миниатюра летней охотничьей заимки у реки. Сруб, костёр с ухой, поленница, дождевая бочка, дикий кот Ерофей, рыбацкие мостки и тропа в лес.">
+  <meta name="theme-color" content="#0e1f18">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Кордон">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23173126'/%3E%3Ccircle cx='45' cy='20' r='7' fill='%23e4a655'/%3E%3Cpath d='M26 11 35 35H30L37 52H15L22 35H17Z' fill='%23f5eedf'/%3E%3Cpath d='M11 56c8-5 13 3 21-1s12 3 21-1' stroke='%23e4a655' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/fonts.css">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body data-time="sunset" data-ready="false">
+  <div id="app" class="app">
+    <canvas id="stage" role="img" aria-label="Интерактивная миниатюра: деревянный охотничий сруб в лесу у реки. Костёр с ухой, поленница под навесом, дождевая бочка, дикий кот Ерофей, рыбацкие мостки с лодкой и тропа в лес."></canvas>
+    <div class="scene-grade" aria-hidden="true"></div>
+    <div class="scene-vignette" aria-hidden="true"></div>
+    <div class="scene-grain" aria-hidden="true"></div>
+    <div id="hotspots" class="hotspots" role="group" aria-label="Точки осмотра заимки"></div>
+
+    <header class="topbar">
+      <button type="button" class="brand" id="brandHome" aria-label="Лесной кордон — вернуться к общему виду">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-overline"></span>
+          <span class="brand-title-row">
+            <span class="brand-title"></span>
+            <span class="brand-sep" aria-hidden="true"></span>
+            <span class="brand-sub"></span>
+          </span>
+        </span>
+      </button>
+
+      <div class="top-controls" role="group" aria-label="Настройки вида">
+        <div class="time-switch" id="timeSwitch" role="group" aria-label="Время суток"></div>
+        <button type="button" class="chip-btn" id="rainBtn" aria-label="Летний дождь" aria-pressed="false" title="Летний дождь">
+          <span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14a4 4 0 0 1 .8-7.9 6.5 6.5 0 0 1 12.4 1.8A3.2 3.2 0 0 1 19 14H5Z"/><path d="m8 17-1 2m6-2-2 4m6-4-1 2"/></svg></span>
+          <span class="chip-label">Дождь</span>
+        </button>
+        <button type="button" class="chip-btn" id="soundBtn" aria-pressed="false" aria-label="Включить звук">
+          <span class="chip-ico" aria-hidden="true"></span><span class="chip-label">Звук</span>
+        </button>
+        <button type="button" class="chip-btn" id="journalBtn" aria-label="Журнал заимки">
+          <span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5Z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M9 8.5h6M9 11.8h4"/></svg></span>
+          <span class="chip-label">Журнал</span><span class="badge" id="journalBadge">0/9</span>
+        </button>
+        <button type="button" class="icon-button top-help" id="helpBtn" aria-label="Как осмотреться" title="Как осмотреться">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.8 2.8 0 1 1 4.3 2.4c-1 .6-1.7 1.2-1.7 2.4"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <aside id="panel" class="place-panel" aria-label="Карточка места" aria-hidden="true" inert></aside>
+
+    <div class="scene-caption" aria-hidden="true">
+      <span class="caption-rule"></span>
+      <span>
+        <span class="caption-main"></span>
+        <span class="caption-sub"><span class="caption-sub-text"></span> · <span id="captionTime">19:40</span> · <span id="captionWeather">золотой час · +21°</span></span>
+      </span>
+    </div>
+
+    <div class="bottom-area">
+      <div class="view-dock">
+        <nav class="view-nav" id="viewNav" role="tablist" aria-label="Ракурсы камеры"></nav>
+        <p class="controls-hint" id="controlsHint">Тяните — повернуть · Колесо — ближе · Нажмите метку</p>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+    <div id="modalRoot"></div>
+  </div>
+
+  <!-- Загрузчик: виден до готовности сцены -->
+  <div id="loader" class="loader" role="status" aria-live="polite" aria-label="Загрузка миниатюры «Лесной кордон»">
+    <svg class="loader-landscape" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="ld-glow" cx="72%" cy="58%" r="48%">
+          <stop offset="0" stop-color="#f5c77d" stop-opacity=".52"/>
+          <stop offset=".42" stop-color="#d49a51" stop-opacity=".17"/>
+          <stop offset="1" stop-color="#d49a51" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="ld-haze" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f1c17c" stop-opacity="0"/>
+          <stop offset=".55" stop-color="#efbd74" stop-opacity=".15"/>
+          <stop offset="1" stop-color="#efbd74" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="ld-river" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f0bd73" stop-opacity=".72"/>
+          <stop offset=".28" stop-color="#c79960" stop-opacity=".4"/>
+          <stop offset="1" stop-color="#42645c" stop-opacity=".12"/>
+        </linearGradient>
+        <linearGradient id="ld-hill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1d3b2e"/>
+          <stop offset="1" stop-color="#0b1a14"/>
+        </linearGradient>
+        <g id="ld-pine">
+          <path d="M0,0 L-18,42 L-8,40 L-27,82 L-13,79 L-38,128 L-17,124 L-45,178 L45,178 L17,124 L38,128 L13,79 L27,82 L8,40 L18,42 Z"/>
+        </g>
+      </defs>
+      <circle cx="1030" cy="300" r="370" fill="url(#ld-glow)"/>
+      <ellipse cx="760" cy="338" rx="840" ry="95" fill="url(#ld-haze)"/>
+      <!-- Дальний хребет -->
+      <path d="M0,328 C120,300 230,312 330,326 S520,300 640,314 S820,292 950,306 S1150,280 1280,298 S1380,292 1440,302 L1440,480 L0,480 Z" fill="#142e25" opacity=".82"/>
+      <g fill="#10271f" opacity=".9">
+        <use href="#ld-pine" transform="translate(60,284) scale(.32)"/>
+        <use href="#ld-pine" transform="translate(120,276) scale(.38)"/>
+        <use href="#ld-pine" transform="translate(182,290) scale(.3)"/>
+        <use href="#ld-pine" transform="translate(270,286) scale(.36)"/>
+        <use href="#ld-pine" transform="translate(348,292) scale(.29)"/>
+        <use href="#ld-pine" transform="translate(452,280) scale(.35)"/>
+        <use href="#ld-pine" transform="translate(512,286) scale(.3)"/>
+        <use href="#ld-pine" transform="translate(604,280) scale(.36)"/>
+        <use href="#ld-pine" transform="translate(678,290) scale(.28)"/>
+        <use href="#ld-pine" transform="translate(1060,276) scale(.36)"/>
+        <use href="#ld-pine" transform="translate(1132,268) scale(.42)"/>
+        <use href="#ld-pine" transform="translate(1196,282) scale(.32)"/>
+        <use href="#ld-pine" transform="translate(1288,278) scale(.38)"/>
+        <use href="#ld-pine" transform="translate(1348,270) scale(.42)"/>
+        <use href="#ld-pine" transform="translate(1410,282) scale(.34)"/>
+      </g>
+      <!-- Средний план: поляна с избушкой -->
+      <path d="M0,386 C150,358 280,364 400,372 S590,350 710,358 S880,344 1030,360 S1270,346 1440,360 L1440,480 L0,480 Z" fill="url(#ld-hill)"/>
+      <g fill="#0b1e17">
+        <use href="#ld-pine" transform="translate(28,318) scale(.8)"/>
+        <use href="#ld-pine" transform="translate(98,282) scale(1.02)"/>
+        <use href="#ld-pine" transform="translate(166,334) scale(.72)"/>
+        <use href="#ld-pine" transform="translate(232,302) scale(.94)"/>
+        <use href="#ld-pine" transform="translate(300,342) scale(.68)"/>
+        <use href="#ld-pine" transform="translate(372,322) scale(.8)"/>
+        <use href="#ld-pine" transform="translate(448,336) scale(.68)"/>
+        <use href="#ld-pine" transform="translate(526,318) scale(.84)"/>
+        <use href="#ld-pine" transform="translate(612,336) scale(.66)"/>
+        <use href="#ld-pine" transform="translate(682,314) scale(.82)"/>
+        <use href="#ld-pine" transform="translate(1086,326) scale(.78)"/>
+        <use href="#ld-pine" transform="translate(1152,300) scale(.94)"/>
+        <use href="#ld-pine" transform="translate(1218,332) scale(.76)"/>
+        <use href="#ld-pine" transform="translate(1286,292) scale(1.02)"/>
+        <use href="#ld-pine" transform="translate(1350,318) scale(.86)"/>
+        <use href="#ld-pine" transform="translate(1412,300) scale(.98)"/>
+      </g>
+      <!-- Избушка с тёплыми окнами -->
+      <g>
+        <circle cx="890" cy="380" r="78" fill="#f4b662" opacity=".13"/>
+        <rect x="957" y="286" width="17" height="58" rx="2" fill="#0b1813"/>
+        <path d="M957,288 C966,270 947,260 962,242" fill="none" stroke="#cfc4b0" stroke-width="5" stroke-linecap="round" opacity=".2"/>
+        <rect x="814" y="352" width="162" height="56" fill="#10221a"/>
+        <path d="M792,357 L895,300 L998,357 L980,366 L895,316 L810,366 Z" fill="#0a1812"/>
+        <path d="M810,358 L895,303 L895,316 L818,360 Z" fill="#1d3428" opacity=".75"/>
+        <rect x="836" y="366" width="18" height="42" rx="1" fill="#21382b"/>
+        <rect x="863" y="368" width="30" height="24" rx="1.5" fill="#f4c47a"/>
+        <rect x="926" y="368" width="30" height="24" rx="1.5" fill="#f4c47a"/>
+        <path d="M878,368v24M863,380h30M941,368v24M926,380h30" stroke="#1a2c21" stroke-width="1.8"/>
+        <rect x="812" y="402" width="166" height="7" fill="#0a1812"/>
+        <path d="M812,407v16M871,407v16M978,407v16" stroke="#0d1e17" stroke-width="5"/>
+        <path d="M812,420h166" stroke="#0d1e17" stroke-width="3"/>
+        <circle cx="861" cy="390" r="2.6" fill="#ffd89c"/>
+        <circle cx="869" cy="396" r="1.6" fill="#ffd89c" opacity=".7"/>
+        <path d="M838,350 C834,334 842,322 836,310" fill="none" stroke="#e6d6b8" stroke-width="7" opacity=".13" stroke-linecap="round"/>
+      </g>
+      <!-- Река -->
+      <path d="M898,428 C934,436 980,442 1004,452 C1030,462 1068,470 1100,480 L588,480 C650,464 720,450 776,438 C814,430 858,426 898,428 Z" fill="url(#ld-river)"/>
+      <g fill="#f6d290" opacity=".46">
+        <ellipse cx="906" cy="444" rx="42" ry="2.4"/>
+        <ellipse cx="846" cy="460" rx="64" ry="2.8"/>
+        <ellipse cx="922" cy="470" rx="74" ry="3.2"/>
+        <ellipse cx="790" cy="474" rx="30" ry="1.8"/>
+      </g>
+      <!-- Передний план -->
+      <path d="M0,454 C180,436 320,458 510,452 S760,436 900,452 S1120,440 1290,450 S1400,444 1440,450 L1440,480 L0,480 Z" fill="#07140f"/>
+      <g fill="#07140f">
+        <use href="#ld-pine" transform="translate(42,300) scale(1.55)"/>
+        <use href="#ld-pine" transform="translate(136,350) scale(1.15)"/>
+        <use href="#ld-pine" transform="translate(1396,290) scale(1.62)"/>
+        <use href="#ld-pine" transform="translate(1300,356) scale(1.1)"/>
+      </g>
+      <g fill="#f2c27c">
+        <circle cx="760" cy="414" r="2" opacity=".8"/>
+        <circle cx="790" cy="392" r="1.4" opacity=".55"/>
+        <circle cx="1018" cy="410" r="1.8" opacity=".7"/>
+        <circle cx="1052" cy="388" r="1.3" opacity=".5"/>
+        <circle cx="722" cy="438" r="1.5" opacity=".6"/>
+      </g>
+      <g fill="#e7a957" opacity=".9">
+        <circle cx="688" cy="452" r="4.2"/>
+        <circle cx="688" cy="452" r="12" opacity=".14"/>
+      </g>
+    </svg>
+
+    <div class="loader-inner">
+      <div class="loader-emblem" aria-hidden="true"></div>
+      <p class="loader-overline">ОХОТНИЧЬЯ ЗАИМКА · ЛЕТО</p>
+      <h1 class="loader-title">Лесной кордон</h1>
+      <p class="loader-place">Тихая заводь</p>
+      <div class="loader-progress" role="progressbar" aria-label="Загрузка сцены" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loaderProgress">
+        <div class="loader-bar"><i id="loaderFill"></i></div>
+        <div class="loader-meta"><span id="loaderStep">Расчищаем поляну…</span><span id="loaderPercent">0%</span></div>
+      </div>
+      <p class="loader-note" id="loaderNote">небо, свет и земля</p>
+    </div>
+    <div class="loader-foot">
+      <span>Three.js · процедурная графика и звук</span>
+      <span>лето · +21° · без сети и сервера</span>
+    </div>
+  </div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#0e1f18;color:#f5eedf;font-family:Georgia,serif;padding:24px;text-align:center;font-size:20px;">
+      Для этой интерактивной миниатюры нужен включённый JavaScript и браузер с WebGL2.
+    </div>
+  </noscript>
+  <!-- Классический IIFE-бандл: работает по file:// без сервера -->
+  <script src="./dist/miniForestCamp.bundle.js" defer></script>
+</body>
+</html>
